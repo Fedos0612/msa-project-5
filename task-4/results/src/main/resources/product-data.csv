@@ -1,0 +1,11 @@
+productId,productSku,productName,productAmount,productData
+1,10001,Cement M500,1200,Base warehouse stock data
+2,10002,Concrete Block,850,Base warehouse stock data
+3,10003,Brick Red,5400,Base warehouse stock data
+4,10004,Plaster Mix,700,Base warehouse stock data
+5,10005,Primer Universal,430,Base warehouse stock data
+6,10006,Tile Adhesive,920,Base warehouse stock data
+7,10007,Metal Profile,310,Base warehouse stock data
+8,10008,Drywall Sheet,660,Base warehouse stock data
+9,10009,Insulation Roll,280,Base warehouse stock data
+10,10010,Roofing Sheet,190,Base warehouse stock data

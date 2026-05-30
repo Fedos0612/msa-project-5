@@ -1,0 +1,4 @@
+segment,orders,paid_orders,delivered_orders,revenue,avg_order_amount
+premium,4,3,3,36400.0,11050.0
+mass,3,3,3,9800.0,3266.6666666666665
+new,1,0,0,0.0,9900.0

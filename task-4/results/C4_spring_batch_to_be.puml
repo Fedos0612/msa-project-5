@@ -1,0 +1,49 @@
+@startuml TradeWare_Spring_Batch_To_Be
+
+title TradeWare — C4 Container Diagram To Be with Spring Batch ETL
+
+skinparam rectangle {
+    BackgroundColor #F8F8F8
+    BorderColor #333333
+    RoundCorner 15
+}
+
+skinparam database {
+    BackgroundColor #D9EAF7
+    BorderColor #2B6C9C
+}
+
+skinparam component {
+    BackgroundColor #E8F5E9
+    BorderColor #2E7D32
+}
+
+actor "Warehouse employee\n\nСотрудник склада,\nзагружает CSV-отчёт\nпо остаткам и движениям" as warehouseEmployee
+
+rectangle "TradeWare cloud infrastructure\nGCP / Docker / future Kubernetes" as cloud {
+
+    component "ERP Web Application\n[Angular]\n\nПользовательский интерфейс\nзагрузки отчётов и просмотра\nстатуса обработки" as frontend
+
+    component "Monolith Backend\n[Java / WildFly]\n\nАвторизация, бизнес-операции,\nприём CSV-файла,\nсоздание задачи обработки" as monolith
+
+    component "Spring Batch ETL Service\n[Java / Spring Batch]\n\nChunk-oriented ETL:\nReader → Processor → Writer\nВалидация, обогащение,\nзапись результата" as springBatch
+
+    database "Google Cloud Storage\n\nИсходные CSV-файлы\nскладских отчётов" as gcs
+
+    database "PostgreSQL\n\nproducts\nloyality_data\nbatch metadata tables" as postgres
+
+    component "Monitoring and Logging\n\nCentralized logs,\nmetrics, alerts,\njob status" as monitoring
+}
+
+warehouseEmployee --> frontend : Uses web interface
+frontend --> monolith : Uploads CSV report\nREST API / HTTP
+monolith --> gcs : Saves uploaded CSV file
+monolith --> springBatch : Starts ETL job\nor creates processing event
+springBatch --> gcs : Reads source CSV file
+springBatch --> postgres : Reads loyality_data\nand writes products
+springBatch --> monitoring : Sends job logs,\nstatus and metrics
+monolith --> postgres : Reads updated product data
+frontend --> monolith : Requests processing status
+monolith --> frontend : Returns upload result\nand processing status
+
+@enduml

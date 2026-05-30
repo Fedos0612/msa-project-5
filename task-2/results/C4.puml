@@ -1,0 +1,35 @@
+@startuml C4_To_Be_Daily_B2B_Price_List_Export
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 Context Diagram — To Be: Daily B2B price list export
+
+Person(b2bManager, "B2B manager", "Сотрудник магазина, который контролирует доступность актуальных прайс-листов для B2B-клиентов")
+Person(b2bClient, "B2B client", "Клиент, которому нужен актуальный кастомный прайс-лист")
+
+Enterprise_Boundary(storeBoundary, "Online store cloud infrastructure") {
+
+    System(k8s, "Kubernetes Cluster", "Облачная микросервисная инфраструктура магазина")
+
+    System_Boundary(k8sBoundary, "Kubernetes namespace: online-store") {
+
+        SystemDb(postgres, "PostgreSQL database", "Таблицы products, categories, clients, client_prices")
+
+        System(cronJob, "Kubernetes CronJob", "Запускает генерацию прайс-листов каждый день в 06:00")
+
+        System(exporter, "price-list-exporter container", "Batch-приложение для формирования CSV/XLS-прайс-листов")
+
+        SystemDb(storage, "File storage / Object storage", "Хранилище сгенерированных CSV/XLS-файлов")
+
+        System(monitoring, "Monitoring and logging", "Prometheus, Grafana, Loki/ELK или cloud logging")
+    }
+}
+
+Rel(cronJob, exporter, "Creates Job and starts container at 06:00")
+Rel(exporter, postgres, "Reads products, categories, clients and client_prices")
+Rel(exporter, storage, "Writes generated CSV/XLS price lists")
+Rel(exporter, monitoring, "Sends logs, status and metrics")
+Rel(b2bManager, monitoring, "Checks job status and errors")
+Rel(b2bClient, storage, "Downloads or receives актуальный прайс-лист")
+
+@enduml

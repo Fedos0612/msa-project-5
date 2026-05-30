@@ -1,0 +1,84 @@
+{
+  "id": null,
+  "uid": "spring-batch-observability",
+  "title": "TradeWare Spring Batch ETL Monitoring",
+  "tags": ["spring-batch", "tradeware", "etl"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Job Success Total",
+      "id": 1,
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "spring_batch_job_success_total",
+          "legendFormat": "success"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Job Failure Total",
+      "id": 2,
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+      "targets": [
+        {
+          "expr": "spring_batch_job_failure_total",
+          "legendFormat": "failure"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Last Job Duration, ms",
+      "id": 3,
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
+      "targets": [
+        {
+          "expr": "spring_batch_job_last_duration_milliseconds",
+          "legendFormat": "duration"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Products Rows",
+      "id": 4,
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0},
+      "targets": [
+        {
+          "expr": "spring_batch_products_rows",
+          "legendFormat": "rows"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "JVM Memory Used",
+      "id": 5,
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "targets": [
+        {
+          "expr": "jvm_memory_used_bytes{application=\"tradeware-spring-batch-etl\"}",
+          "legendFormat": "{{area}} {{id}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP/Actuator Requests",
+      "id": 6,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "targets": [
+        {
+          "expr": "rate(http_server_requests_seconds_count[1m])",
+          "legendFormat": "{{uri}}"
+        }
+      ]
+    }
+  ]
+}

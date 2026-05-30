@@ -1,0 +1,22 @@
+groups:
+  - name: spring-batch-alerts
+    rules:
+      - alert: SpringBatchJobFailed
+        expr: increase(spring_batch_job_failure_total[5m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+          service: tradeware-spring-batch-etl
+        annotations:
+          summary: "Spring Batch job failed"
+          description: "Spring Batch ETL job has failed during the last 5 minutes."
+
+      - alert: SpringBatchJobDurationTooLongDemo
+        expr: spring_batch_job_last_duration_milliseconds > 1
+        for: 0s
+        labels:
+          severity: warning
+          service: tradeware-spring-batch-etl
+        annotations:
+          summary: "Spring Batch job duration is too long"
+          description: "POC alert: last job duration is above demo threshold. For production use 30000 ms."

@@ -1,0 +1,9 @@
+order_id,delivery_status,delivery_city,updated_at
+1,delivered,Moscow,2026-05-01 10:00:00
+2,delivered,Saint Petersburg,2026-05-01 11:15:00
+3,in_transit,Kazan,2026-05-01 12:00:00
+4,delivered,Sochi,2026-05-01 12:30:00
+5,cancelled,Moscow,2026-05-01 13:00:00
+6,delivered,Samara,2026-05-01 13:10:00
+7,delivered,Novosibirsk,2026-05-01 14:20:00
+8,delivered,Yekaterinburg,2026-05-01 15:00:00

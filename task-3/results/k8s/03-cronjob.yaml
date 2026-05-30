@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipments-exporter-config
+  namespace: logistics
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  EXPORT_DIR: /exports
+  EXPORT_FILE_PREFIX: shipments_daily_export
+  EXPORT_SQL: |
+    SELECT
+        shipment_id,
+        client_id,
+        driver_id,
+        vehicle_id,
+        status,
+        origin_city,
+        destination_city,
+        cargo_weight_kg,
+        created_at,
+        updated_at
+    FROM shipments
+    ORDER BY shipment_id
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: shipments-daily-export
+  namespace: logistics
+spec:
+  schedule: "0 20 * * *"
+  timeZone: "Europe/Moscow"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: shipments-daily-export
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: shipments-exporter
+              image: logistics-exporter:1.0.0
+              imagePullPolicy: Never
+              envFrom:
+                - configMapRef:
+                    name: shipments-exporter-config
+                - secretRef:
+                    name: logistics-postgres-secret
+              volumeMounts:
+                - name: exports
+                  mountPath: /exports
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "512Mi"
+          volumes:
+            - name: exports
+              persistentVolumeClaim:
+                claimName: shipments-export-pvc
