@@ -1,0 +1,128 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: logistics-postgres-secret
+  namespace: logistics
+type: Opaque
+stringData:
+  POSTGRES_DB: logistics
+  POSTGRES_USER: logistics_user
+  POSTGRES_PASSWORD: logistics_password_123
+  DB_NAME: logistics
+  DB_USER: logistics_user
+  DB_PASSWORD: logistics_password_123
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logistics-postgres-init-sql
+  namespace: logistics
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS shipments (
+        shipment_id BIGINT PRIMARY KEY,
+        client_id BIGINT NOT NULL,
+        driver_id BIGINT NOT NULL,
+        vehicle_id BIGINT NOT NULL,
+        status TEXT NOT NULL,
+        origin_city TEXT NOT NULL,
+        destination_city TEXT NOT NULL,
+        cargo_weight_kg NUMERIC(10, 2) NOT NULL,
+        created_at TIMESTAMP NOT NULL,
+        updated_at TIMESTAMP NOT NULL
+    );
+
+    INSERT INTO shipments (
+        shipment_id,
+        client_id,
+        driver_id,
+        vehicle_id,
+        status,
+        origin_city,
+        destination_city,
+        cargo_weight_kg,
+        created_at,
+        updated_at
+    )
+    SELECT
+        gs AS shipment_id,
+        (gs % 50000) + 1 AS client_id,
+        (gs % 5000) + 1 AS driver_id,
+        (gs % 2000) + 1 AS vehicle_id,
+        (ARRAY['created', 'assigned', 'in_transit', 'delivered', 'cancelled'])[(gs % 5) + 1] AS status,
+        (ARRAY['Moscow', 'Saint Petersburg', 'Kazan', 'Samara', 'Novosibirsk'])[(gs % 5) + 1] AS origin_city,
+        (ARRAY['Sochi', 'Yekaterinburg', 'Rostov-on-Don', 'Perm', 'Voronezh'])[(gs % 5) + 1] AS destination_city,
+        ROUND((100 + random() * 4900)::numeric, 2) AS cargo_weight_kg,
+        NOW() - (gs || ' minutes')::interval AS created_at,
+        NOW() - ((gs % 1440) || ' minutes')::interval AS updated_at
+    FROM generate_series(1, 50000) AS gs;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: logistics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logistics-postgres
+  template:
+    metadata:
+      labels:
+        app: logistics-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+              name: postgres
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: logistics-postgres-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: logistics-postgres-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: logistics-postgres-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: postgres-init-sql
+              mountPath: /docker-entrypoint-initdb.d
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+      volumes:
+        - name: postgres-init-sql
+          configMap:
+            name: logistics-postgres-init-sql
+        - name: postgres-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: logistics
+spec:
+  selector:
+    app: logistics-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

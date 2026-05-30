@@ -1,0 +1,59 @@
+@startuml TradeWare_Observability_To_Be
+
+title TradeWare — C4 To Be with Spring Batch, Monitoring, Alerting and Logging
+
+skinparam rectangle {
+    BackgroundColor #F8F8F8
+    BorderColor #333333
+    RoundCorner 15
+}
+
+skinparam database {
+    BackgroundColor #D9EAF7
+    BorderColor #2B6C9C
+}
+
+skinparam component {
+    BackgroundColor #E8F5E9
+    BorderColor #2E7D32
+}
+
+actor "Warehouse employee\n\nЗагружает CSV-отчёт" as warehouseEmployee
+actor "DevOps / Backend team\n\nСледит за метриками,\nлогами и алертами" as devops
+
+rectangle "TradeWare cloud infrastructure\nLocal POC: Docker Compose\nTarget: GCP / Kubernetes" as cloud {
+
+    component "ERP Web Application\n[Angular]" as frontend
+    component "Monolith Backend\n[Java / WildFly]" as monolith
+
+    component "Spring Batch ETL Service\n[Java / Spring Batch]\n\nCSV Reader → Processor → DB Writer\nActuator metrics + JSON logs + JMX" as springBatch
+
+    database "PostgreSQL\n\nproducts\nloyality_data\nbatch metadata" as postgres
+
+    component "Prometheus\n\nScrapes /actuator/prometheus\nand JMX Exporter :9404" as prometheus
+
+    component "Grafana\n\nDashboards and alert visualization" as grafana
+
+    component "Filebeat\n\nReads /logs/app.log" as filebeat
+
+    database "Elasticsearch\n\nStores centralized JSON logs" as elasticsearch
+
+    component "Kibana\n\nSearch and analysis of logs" as kibana
+}
+
+warehouseEmployee --> frontend : Uploads CSV report
+frontend --> monolith : REST API
+monolith --> springBatch : Starts ETL job
+springBatch --> postgres : Reads loyality_data\nwrites products
+
+springBatch --> prometheus : Exposes metrics
+prometheus --> grafana : Provides metric data
+prometheus --> devops : Alert rules
+
+springBatch --> filebeat : Writes JSON logs to file
+filebeat --> elasticsearch : Sends logs
+elasticsearch --> kibana : Provides log index
+devops --> grafana : Opens dashboards
+devops --> kibana : Searches batch logs
+
+@enduml

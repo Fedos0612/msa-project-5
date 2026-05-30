@@ -1,0 +1,16 @@
+filebeat.inputs:
+  - type: filestream
+    id: spring-batch-plain-logs-v5
+    enabled: true
+    paths:
+      - /var/log/spring-batch/app.log
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "spring-batch-logs-v5-%{+yyyy.MM.dd}"
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+logging.level: info
+logging.to_stderr: true

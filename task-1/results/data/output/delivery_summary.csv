@@ -1,0 +1,4 @@
+delivery_status,order_count
+cancelled,1
+delivered,6
+in_transit,1

@@ -1,0 +1,17 @@
+{
+  "run_at": "2026-05-30T12:38:29.584771",
+  "source_volume": {
+    "csv_orders": 8,
+    "postgres_orders": 8
+  },
+  "business_metrics": {
+    "delivered_share": 0.75,
+    "paid_share": 0.75,
+    "total_revenue": 46200.0,
+    "quality_score": 0.75
+  },
+  "decision_rule": {
+    "extended_report_condition": "quality_score >= 0.75 and total_revenue >= 30000",
+    "actual_result": true
+  }
+}
